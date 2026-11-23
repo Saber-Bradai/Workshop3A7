@@ -7,13 +7,20 @@ from django.core.validators import RegexValidator
 
 # Create your models here.
 class User(AbstractUser):
-    pass
+    def __str__(self):
+        return self.get_full_name() or self.username
 
 class Doctor(User):
     license_number = models.CharField(max_length=6, unique=True, validators=[MinLengthValidator(6)])
     phone = models.CharField(max_length=8)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    class Meta:
+            verbose_name_plural = "Doctors"
+            verbose_name = "Doctor"
+
+    def __str__(self):
+        return f"Dr. {self.get_full_name() or self.username}"
 
     #specialities = models.ManyToManyField('AccountApp.Speciality')
     specialities = models.ManyToManyField('Speciality', related_name='doctors')
@@ -34,8 +41,20 @@ class Patient(User):
     birth_date = models.DateField(validators=[validate_birth_date])
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    class Meta:
+            verbose_name_plural = "Patients"
+            verbose_name = "Patient"
+
+    def __str__(self):
+        return self.get_full_name() or self.username
 
 class Speciality(models.Model):
     name = models.CharField(max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    class Meta:
+        verbose_name_plural = "Specialities"
+        verbose_name = "Speciality"
+
+    def __str__(self):
+        return self.name
