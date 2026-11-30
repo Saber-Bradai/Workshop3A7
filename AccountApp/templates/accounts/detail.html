@@ -1,0 +1,6 @@
+<h1>Detail Doctor {{doctor.id}}</h1>
+<ul>
+    {% for appointment in liste %}
+        <li>{{ appointment.reason }}</li>
+    {% endfor %}
+</ul>

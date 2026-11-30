@@ -15,7 +15,7 @@ class Appointment(models.Model):
     )
     class Status(models.TextChoices):
         PENDING = 'PENDING', 'En Attente'
-        COMPLETED = 'CONFIRMED', 'Confirmé'
+        CONFIRMED = 'CONFIRMED', 'Confirmé'
         CANCELED = 'CANCELED', 'Annulé'
 
     status = models.CharField(max_length=20, choices=Status.choices , default=Status.PENDING)
