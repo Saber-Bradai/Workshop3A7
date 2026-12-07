@@ -1,8 +1,12 @@
 from django.http import HttpResponse,Http404
 from django.urls import reverse_lazy
+
+from AppointmentApp.forms import AppointmentForm
+from AppointmentApp.models import Appointment
 from .models import Doctor
-from django.shortcuts import render
-from django.views.generic import CreateView, ListView
+from .models import Patient
+from django.shortcuts import get_object_or_404, render
+from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 # Create your views here.
 def home(req,name):
     return HttpResponse(f"Hello {name}")
@@ -29,3 +33,42 @@ def detailDoctor(request, id):
     except Doctor.DoesNotExist:
         raise Http404("Doctor not found")
     return render(request, 'accounts/detail.html', {'doctor': doctor, 'liste': liste_app})
+
+class ListPatient(ListView):
+    model = Patient
+    template_name = 'accounts/liste_patient.html'
+    context_object_name = 'patients'
+
+
+class MesRdvs(ListView):
+    model = Appointment
+    template_name = 'accounts/RendezVousByPatient.html'
+    context_object_name = 'listerendezvous'
+    def get_queryset(self):
+        self.patient = get_object_or_404(Patient, pk=self.kwargs['user_id'])
+        return Appointment.objects.filter(patient=self.patient).select_related('doctor')
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['patient'] = self.patient
+        return context
+class UpdateRdvView(UpdateView):
+    model = Appointment
+    template_name = 'accounts/rdv_patient_form.html'
+    #fields = ['appointment_date','status']
+    form_class = AppointmentForm
+
+    def get_success_url(self):
+        return reverse_lazy(
+            'listeRendezVousByPatient',
+            args=(self.object.patient_id,),
+        )
+
+class DeleteAppointmentView(DeleteView):
+    model = Appointment
+    template_name = 'accounts/confirm_rdv.html'
+
+    def get_success_url(self):
+        return reverse_lazy(
+            'listeRendezVousByPatient',
+            args=(self.object.patient_id,),
+        )

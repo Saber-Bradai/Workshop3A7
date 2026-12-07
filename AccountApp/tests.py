@@ -58,3 +58,98 @@ class DoctorDetailViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, f"Detail Doctor {doctor.pk}")
         self.assertContains(response, "Annual checkup")
+
+
+class PatientAppointmentsViewTests(TestCase):
+    def test_patient_appointments_page_shows_appointments(self):
+        doctor = Doctor.objects.create(
+            username="ada-doctor",
+            first_name="Ada",
+            last_name="Lovelace",
+            license_number="123456",
+            phone="12345678",
+        )
+        patient = Patient.objects.create(
+            username="grace-patient",
+            first_name="Grace",
+            last_name="Hopper",
+            national_id="12345678",
+            phone="87654321",
+            birth_date=date(1990, 1, 1),
+        )
+        appointment = Appointment.objects.create(
+            reason="Annual checkup",
+            appointment_date=timezone.now() + timedelta(days=1),
+            doctor=doctor,
+            patient=patient,
+        )
+
+        response = self.client.get(
+            f"/account/patients/{patient.pk}/rendezvous/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Rendez-vous de Grace Hopper")
+        self.assertContains(response, "Annual checkup")
+        self.assertContains(response, "30 min")
+        self.assertContains(response, appointment.get_status_display())
+        self.assertContains(
+            response,
+            f'href="/account/patients/{appointment.pk}/rendezvous/update/"',
+        )
+
+
+class PatientAppointmentUpdateViewTests(TestCase):
+    def test_update_form_saves_and_returns_to_patient_appointments(self):
+        doctor = Doctor.objects.create(
+            username="ada-doctor",
+            first_name="Ada",
+            last_name="Lovelace",
+            license_number="123456",
+            phone="12345678",
+        )
+        patient = Patient.objects.create(
+            username="grace-patient",
+            first_name="Grace",
+            last_name="Hopper",
+            national_id="12345678",
+            phone="87654321",
+            birth_date=date(1990, 1, 1),
+        )
+        appointment = Appointment.objects.create(
+            reason="Annual checkup",
+            appointment_date=timezone.now() + timedelta(days=1),
+            doctor=doctor,
+            patient=patient,
+        )
+
+        response = self.client.get(
+            f"/account/patients/{appointment.pk}/rendezvous/update/"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Enregistrer")
+        self.assertContains(
+            response,
+            f'href="/account/patients/{patient.pk}/rendezvous/"',
+        )
+
+        original_appointment_date = appointment.appointment_date
+        new_appointment_date = timezone.now() + timedelta(days=2)
+        response = self.client.post(
+            f"/account/patients/{appointment.pk}/rendezvous/update/",
+            {
+                "appointment_date": new_appointment_date.strftime(
+                    "%Y-%m-%dT%H:%M"
+                ),
+                "reason": "Follow-up consultation",
+            },
+        )
+
+        appointment.refresh_from_db()
+        self.assertEqual(appointment.reason, "Follow-up consultation")
+        self.assertNotEqual(appointment.appointment_date, original_appointment_date)
+        self.assertEqual(appointment.status, Appointment.Status.PENDING)
+        self.assertRedirects(
+            response,
+            f"/account/patients/{patient.pk}/rendezvous/",
+        )

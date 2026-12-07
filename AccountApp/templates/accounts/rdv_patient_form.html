@@ -1,0 +1,11 @@
+<h1>Modifier le rendez-vous #{{ object.pk }}</h1>
+
+<p>Patient : {{ object.patient.get_full_name|default:object.patient.username }}</p>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.as_p }}
+    <button type="submit">Enregistrer</button>
+    <a href="{% url 'listeRendezVousByPatient' user_id=object.patient_id %}">Annuler</a>
+</form>

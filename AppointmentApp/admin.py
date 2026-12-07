@@ -8,15 +8,15 @@ from .models import Appointment
 
 
 class DateAppointmentFilter(admin.SimpleListFilter):
-    title = "Date de RDV"
+    title = "Date du rendez-vous"
     parameter_name = "appointment_date"
 
     def lookups(self, request, model_admin):
         return (
-            ("today", "Today"),
-            ("past_7_days", "Past 7 days"),
-            ("this_month", "This month"),
-            ("this_year", "This year"),
+            ("today", "Aujourd'hui"),
+            ("past_7_days", "7 derniers jours"),
+            ("this_month", "Ce mois"),
+            ("this_year", "Cette année"),
         )
 
     def queryset(self, request, queryset):
@@ -35,7 +35,7 @@ class DateAppointmentFilter(admin.SimpleListFilter):
             return queryset.filter(appointment_date__year=timezone.localdate().year)
 
 
-@admin.action(description="make them confirmed")
+@admin.action(description="Confirmer les rendez-vous sélectionnés")
 def confirmed_appointment(model, request, queryset):
     queryset.update(status=Appointment.Status.CONFIRMED)
 
@@ -43,24 +43,43 @@ def confirmed_appointment(model, request, queryset):
 @admin.register(Appointment)
 class AppointmentAdmin(admin.ModelAdmin):
     actions = [confirmed_appointment]
-    list_display = ('reason', 'status', 'duration_minutes', 'appointment_date', 'created_at', 'updated_at')
-    list_filter = ('status', 'appointment_date',DateAppointmentFilter)
+    list_display = (
+        "reason",
+        "patient",
+        "doctor",
+        "appointment_date",
+        "duration_minutes",
+        "status",
+        "created_at",
+    )
+    list_filter = ("status", DateAppointmentFilter)
     list_editable = ('status',)
-    search_fields = ('status', 'reason')
-    list_per_page = 2
-    ordering = ('appointment_date',)
+    search_fields = (
+        "reason",
+        "patient__username",
+        "patient__first_name",
+        "patient__last_name",
+        "doctor__username",
+        "doctor__first_name",
+        "doctor__last_name",
+    )
+    autocomplete_fields = ("patient", "doctor")
+    list_select_related = ("patient", "doctor")
+    date_hierarchy = "appointment_date"
+    list_per_page = 25
+    ordering = ("-appointment_date",)
     fieldsets = (
-        ('Description', {
-            'fields': ('reason', 'prescription', 'status'),
+        ("Détails du rendez-vous", {
+            "fields": ("reason", "prescription", "status"),
         }),
-        ('Date + duration', {
-            'fields': ('appointment_date', 'duration_minutes'),
+        ("Planification", {
+            "fields": ("appointment_date", "duration_minutes"),
         }),
-        ('Patients/Doctors', {
-            'fields': ('patient', 'doctor'),
+        ("Participants", {
+            "fields": ("patient", "doctor"),
         }),
-        ('Planification', {
-            'fields': ('created_at', 'updated_at'),
+        ("Suivi", {
+            "fields": ("created_at", "updated_at"),
         }),
     )
-    readonly_fields = ('created_at', 'updated_at')
+    readonly_fields = ("created_at", "updated_at")
