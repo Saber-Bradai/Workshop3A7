@@ -4,7 +4,8 @@ from django.test import TestCase
 from django.utils import timezone
 
 from AppointmentApp.models import Appointment
-from .models import Doctor, Patient
+from .models import Doctor, Patient, User
+
 
 class HomeViewTests(TestCase):
     def test_home_page_returns_welcome_message(self):
@@ -153,3 +154,27 @@ class PatientAppointmentUpdateViewTests(TestCase):
             response,
             f"/account/patients/{patient.pk}/rendezvous/",
         )
+
+
+class AuthenticationViewTests(TestCase):
+    def test_login_redirects_to_patient_list(self):
+        User.objects.create_user(username="login-user", password="SecurePass!234")
+
+        response = self.client.post(
+            "/account/login/",
+            {"username": "login-user", "password": "SecurePass!234"},
+        )
+
+        self.assertRedirects(response, "/account/patients/")
+
+    def test_logout_uses_post_and_redirects_to_login(self):
+        user = User.objects.create_user(
+            username="login-user",
+            password="SecurePass!234",
+        )
+        self.client.force_login(user)
+
+        response = self.client.post("/account/logout/")
+
+        self.assertRedirects(response, "/account/login/")
+        self.assertNotIn("_auth_user_id", self.client.session)
