@@ -74,3 +74,10 @@ class ConfirmedAppointmentActionTests(TestCase):
         queryset.update.assert_called_once_with(
             status=Appointment.Status.CONFIRMED
         )
+
+
+class AppointmentApiViewTests(TestCase):
+    def test_appointments_endpoint_requires_authentication(self):
+        response = self.client.get("/api/appointments/")
+
+        self.assertIn(response.status_code, (401, 403))

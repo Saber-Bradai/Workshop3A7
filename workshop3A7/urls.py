@@ -17,10 +17,12 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from AccountApp.views_api import SpecialityViewSet
+from AppointmentApp.views import AppointmentViewSet
 from rest_framework.routers import DefaultRouter
 
 router = DefaultRouter()
 router.register('specialities', SpecialityViewSet)
+router.register('appointments', AppointmentViewSet)
 
 urlpatterns = [
     path('api/', include(router.urls)),
