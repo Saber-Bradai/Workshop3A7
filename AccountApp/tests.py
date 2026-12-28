@@ -193,3 +193,10 @@ class AuthenticationViewTests(TestCase):
 
         self.assertRedirects(response, "/account/login/")
         self.assertNotIn("_auth_user_id", self.client.session)
+
+
+class SpecialityApiViewTests(TestCase):
+    def test_specialities_endpoint_requires_authentication(self):
+        response = self.client.get("/api/specialities/")
+
+        self.assertIn(response.status_code, (401, 403))
