@@ -7,6 +7,10 @@ from .models import Doctor
 from .models import Patient
 from django.shortcuts import get_object_or_404, render
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
+from .forms import InscriptionForm
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
+
 # Create your views here.
 def home(req,name):
     return HttpResponse(f"Hello {name}")
@@ -25,7 +29,7 @@ class AddDoctorView(CreateView):
     template_name = 'accounts/form.html'
     fields = ['username', 'first_name', 'last_name', 'email', 'password', 'license_number', 'phone', 'specialities']
     success_url = reverse_lazy('listDoctors')
-
+@login_required
 def detailDoctor(request, id):
     try:
         doctor = Doctor.objects.get(pk=id)
@@ -39,8 +43,7 @@ class ListPatient(ListView):
     template_name = 'accounts/liste_patient.html'
     context_object_name = 'patients'
 
-
-class MesRdvs(ListView):
+class MesRdvs(LoginRequiredMixin, ListView):
     model = Appointment
     template_name = 'accounts/RendezVousByPatient.html'
     context_object_name = 'listerendezvous'
@@ -51,7 +54,7 @@ class MesRdvs(ListView):
         context = super().get_context_data(**kwargs)
         context['patient'] = self.patient
         return context
-class UpdateRdvView(UpdateView):
+class UpdateRdvView(LoginRequiredMixin, UpdateView):
     model = Appointment
     template_name = 'accounts/rdv_patient_form.html'
     #fields = ['appointment_date','status']
@@ -63,7 +66,7 @@ class UpdateRdvView(UpdateView):
             args=(self.object.patient_id,),
         )
 
-class DeleteAppointmentView(DeleteView):
+class DeleteAppointmentView(LoginRequiredMixin, DeleteView):
     model = Appointment
     template_name = 'accounts/confirm_rdv.html'
 
@@ -72,3 +75,8 @@ class DeleteAppointmentView(DeleteView):
             'listeRendezVousByPatient',
             args=(self.object.patient_id,),
         )
+class PatientCreateView(CreateView):
+    model = Patient
+    template_name = 'accounts/forms_patient.html'
+    form_class = InscriptionForm
+    success_url = reverse_lazy('listPatients')

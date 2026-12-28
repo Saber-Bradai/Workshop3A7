@@ -34,6 +34,11 @@ class DoctorListViewTests(TestCase):
 
 class DoctorDetailViewTests(TestCase):
     def test_detail_page_lists_doctor_appointments(self):
+        user = User.objects.create_user(
+            username="detail-user",
+            password="SecurePass!234",
+        )
+        self.client.force_login(user)
         doctor = Doctor.objects.create(
             username="ada-doctor",
             first_name="Ada",
@@ -63,6 +68,11 @@ class DoctorDetailViewTests(TestCase):
 
 class PatientAppointmentsViewTests(TestCase):
     def test_patient_appointments_page_shows_appointments(self):
+        user = User.objects.create_user(
+            username="appointments-user",
+            password="SecurePass!234",
+        )
+        self.client.force_login(user)
         doctor = Doctor.objects.create(
             username="ada-doctor",
             first_name="Ada",
@@ -102,6 +112,11 @@ class PatientAppointmentsViewTests(TestCase):
 
 class PatientAppointmentUpdateViewTests(TestCase):
     def test_update_form_saves_and_returns_to_patient_appointments(self):
+        user = User.objects.create_user(
+            username="update-user",
+            password="SecurePass!234",
+        )
+        self.client.force_login(user)
         doctor = Doctor.objects.create(
             username="ada-doctor",
             first_name="Ada",
